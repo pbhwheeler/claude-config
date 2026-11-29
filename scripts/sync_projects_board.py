@@ -42,7 +42,7 @@ DEPLOY = "/home/em/development/HomeAssistant/deploy_projects_lovelace.py"
 CACHE = os.path.expanduser("~/.cache/ha_projects_board.json")
 OUT = os.path.expanduser("~/.cache/ha_projects_board.yaml")
 STATUSES = {"live", "decide", "watching", "planning", "parked", "retired"}
-BLOCK = re.compile(r"<!-- board(-layout)?\b[^\n]*\n(.*?)\n-->", re.S)
+BLOCK = re.compile(r"^<!-- board(-layout)?\b[^\n]*\n(.*?)\n-->", re.S | re.M)   # at a line start: prose may quote "<!-- board"
 
 
 def collect():

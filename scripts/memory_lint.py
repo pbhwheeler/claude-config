@@ -382,6 +382,24 @@ def check_spotifyplus_patch():
         pass
 
 
+def check_projects_board():
+    """HA Projects board generated from memory (owner 2026-11-28, reference_projects_board.md): every project
+    file carries a `<!-- board` block or a `<!-- no-board: reason -->` line, and the blocks must validate."""
+    missing = [os.path.basename(f) for f in sorted(glob.glob(os.path.join(MEM, "project_*.md"))
+                                                    + glob.glob(os.path.join(MEM, "*_project.md")))
+               if not re.search(r"^<!-- (board|no-board:)", open(f, encoding="utf-8").read(), re.M)]
+    if missing:
+        warn.append("board: project file(s) with no board block or no-board line: " + ", ".join(missing[:6]))
+    tool = os.path.expanduser("~/.claude-config/scripts/sync_projects_board.py")
+    try:
+        r = subprocess.run([sys.executable, tool, "--check"], capture_output=True, text=True, timeout=3)
+    except subprocess.TimeoutExpired:
+        return
+    for line in r.stderr.splitlines():
+        if line.startswith("⚑ "):
+            warn.append(line[2:])
+
+
 def main():
     signal.signal(signal.SIGALRM, bail)
     signal.alarm(8)
@@ -393,6 +411,7 @@ def main():
     check_rollback_files(alltext)
     check_device_ips(mem)
     check_alert_slots(mem)
+    check_projects_board()
     check_committed_secrets()
     check_repo_state()
     check_docs_drift()
